@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Banking Engine</title>
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Syne:wght@400;700;800&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg:       #0a0c10;
+      --surface:  #111318;
+      --border:   #1e2130;
+      --accent:   #00e5ff;
+      --green:    #00ff88;
+      --red:      #ff3d5a;
+      --yellow:   #ffd600;
+      --text:     #c8d0e0;
+      --muted:    #4a5168;
+      --font-mono: 'Share Tech Mono', monospace;
+      --font-main: 'Syne', sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-main);
+      min-height: 100vh;
+      padding: 24px;
+    }
+
+    /* ── Header ── */
+    header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 32px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+    header h1 {
+      font-size: 1.6rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      color: #fff;
+    }
+    header h1 span { color: var(--accent); }
+    .status-dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%,100% { opacity: 1; } 50% { opacity: 0.4; }
+    }
+
+    /* ── Layout ── */
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    .grid.three { grid-template-columns: 1fr 1fr 1fr; }
+    .full { grid-column: 1 / -1; }
+
+    /* ── Card ── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      animation: fadeUp 0.4s ease both;
+    }
+    @keyframes fadeUp {
+      from { opacity:0; transform:translateY(12px); }
+      to   { opacity:1; transform:translateY(0); }
+    }
+    .card-title {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card-title .dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    /* ── Form elements ── */
+    label { font-size: 0.75rem; color: var(--muted); display: block; margin-bottom: 4px; }
+    input, select {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      padding: 9px 12px;
+      margin-bottom: 12px;
+      transition: border-color 0.2s;
+      outline: none;
+    }
+    input:focus, select:focus { border-color: var(--accent); }
+    select option { background: var(--surface); }
+
+    /* ── Buttons ── */
+    .btn {
+      width: 100%;
+      padding: 10px;
+      border: none;
+      border-radius: 8px;
+      font-family: var(--font-main);
+      font-weight: 700;
+      font-size: 0.82rem;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.1s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn:hover  { opacity: 0.85; }
+    .btn-accent  { background: var(--accent);  color: #000; }
+    .btn-green   { background: var(--green);   color: #000; }
+    .btn-red     { background: var(--red);     color: #fff; }
+    .btn-yellow  { background: var(--yellow);  color: #000; }
+    .btn-ghost {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .btn-row { display: flex; gap: 8px; }
+    .btn-row .btn { width: auto; flex: 1; }
+
+    /* ── Tabla / Lista ── */
+    .list { display: flex; flex-direction: column; gap: 8px; }
+    .list-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      animation: fadeUp 0.3s ease both;
+    }
+    .list-item .id   { color: var(--accent); font-weight: bold; min-width: 70px; }
+    .list-item .type { color: var(--muted);  min-width: 90px; }
+    .list-item .amt  { color: #fff; font-weight: bold; }
+    .list-item .acc  { color: var(--muted); font-size: 0.72rem; flex:1; text-align:right; }
+
+    /* ── Badge de estado ── */
+    .badge {
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: 4px;
+    }
+    .badge-pending    { background: #1a1500; color: var(--yellow); border:1px solid var(--yellow); }
+    .badge-completed  { background: #001a0e; color: var(--green);  border:1px solid var(--green);  }
+    .badge-failed     { background: #1a000a; color: var(--red);    border:1px solid var(--red);    }
+    .badge-processing { background: #001a1f; color: var(--accent); border:1px solid var(--accent); }
+
+    /* ── Accounts grid ── */
+    .accounts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 8px;
+    }
+    .account-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      cursor: pointer;
+      transition: border-color 0.2s;
+    }
+    .account-card:hover     { border-color: var(--accent); }
+    .account-card.selected  { border-color: var(--accent); background: #001a1f; }
+    .account-card .owner    { font-size: 0.82rem; font-weight: 700; color: #fff; margin-bottom: 4px; }
+    .account-card .acc-id   { font-family: var(--font-mono); font-size: 0.7rem; color: var(--muted); }
+    .account-card .balance  { font-family: var(--font-mono); font-size: 1rem; color: var(--green); margin-top: 8px; }
+
+    /* ── Toast ── */
+    #toast {
+      position: fixed; bottom: 24px; right: 24px;
+      padding: 12px 20px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.3s;
+      pointer-events: none;
+      z-index: 999;
+    }
+    #toast.show { opacity: 1; transform: translateY(0); }
+    #toast.ok  { background: var(--green);  color: #000; }
+    #toast.err { background: var(--red);    color: #fff; }
+
+    /* ── Steps ── */
+    .steps { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }
+    .step  { font-size: 0.7rem; color: var(--muted); padding-left: 10px; border-left: 2px solid var(--border); }
+
+    .empty { color: var(--muted); font-size: 0.78rem; font-family: var(--font-mono); text-align: center; padding: 20px 0; }
+
+    /* ── Counter badges ── */
+    .counter {
+      background: var(--accent);
+      color: #000;
+      font-size: 0.65rem;
+      font-weight: 800;
+      padding: 1px 7px;
+      border-radius: 20px;
+      margin-left: 6px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="status-dot"></div>
+  <h1>Banking <span>Engine</span></h1>
+</header>
+
+<div style="display:flex; flex-direction:column; gap:16px;">
+
+  <!-- Fila 1: Cuentas + Crear cuenta -->
+  <div class="grid">
+
+    <!-- Crear cuenta -->
+    <div class="card">
+      <div class="card-title"><span class="dot"></span> Nueva Cuenta</div>
+      <label>Nombre del titular</label>
+      <input id="new-owner" type="text" placeholder="Ej: Juan Pérez"/>
+      <label>Saldo inicial ($)</label>
+      <input id="new-balance" type="number" placeholder="0.00" min="0"/>
+      <button class="btn btn-accent" onclick="createAccount()">Crear Cuenta</button>
+    </div>
+
+    <!-- Cuentas activas -->
+    <div class="card">
+      <div class="card-title"><span class="dot"></span> Cuentas Activas</div>
+      <div id="accounts-list" class="accounts-grid">
+        <div class="empty">Sin cuentas aún</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Fila 2: Nueva transacción -->
+  <div class="card">
+    <div class="card-title"><span class="dot"></span> Nueva Transacción</div>
+    <div class="grid three">
+      <div>
+        <label>Tipo</label>
+        <select id="tx-type" onchange="toggleDestination()">
+          <option value="deposit">Depósito</option>
+          <option value="withdrawal">Retiro</option>
+          <option value="transfer">Transferencia</option>
+        </select>
+      </div>
+      <div>
+        <label>Monto ($)</label>
+        <input id="tx-amount" type="number" placeholder="0.00" min="0"/>
+      </div>
+      <div>
+        <label>Descripción</label>
+        <input id="tx-desc" type="text" placeholder="Opcional"/>
+      </div>
+      <div>
+        <label>Cuenta Origen</label>
+        <select id="tx-source"><option value="">— seleccionar —</option></select>
+      </div>
+      <div id="dest-wrapper">
+        <label>Cuenta Destino</label>
+        <select id="tx-dest"><option value="">— seleccionar —</option></select>
+      </div>
+      <div style="display:flex; align-items:flex-end;">
+        <button class="btn btn-yellow" onclick="submitTransaction()">Encolar →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fila 3: Cola + Historial -->
+  <div class="grid">
+
+    <!-- Cola -->
+    <div class="card">
+      <div class="card-title">
+        <span class="dot"></span> Cola de Entrada
+        <span class="counter" id="queue-count">0</span>
+      </div>
+      <div id="queue-list" class="list"><div class="empty">Cola vacía</div></div>
+      <div class="btn-row" style="margin-top:14px;">
+        <button class="btn btn-green"  onclick="processNext()">Procesar 1</button>
+        <button class="btn btn-ghost"  onclick="processAll()">Procesar Todo</button>
+      </div>
+    </div>
+
+    <!-- Historial -->
+    <div class="card">
+      <div class="card-title">
+        <span class="dot"></span> Historial
+        <span class="counter" id="history-count">0</span>
+      </div>
+      <div id="history-list" class="list"><div class="empty">Sin transacciones</div></div>
+    </div>
+
+  </div>
+
+  <!-- Fila 4: Auditoría de fallos -->
+  <div class="card">
+    <div class="card-title">
+      <span class="dot" style="background:var(--red);"></span> Auditoría de Fallos
+      <span class="counter" id="audit-count" style="background:var(--red);">0</span>
+    </div>
+    <div id="audit-list" class="list"><div class="empty">Sin fallos registrados</div></div>
+  </div>
+
+</div>
+
+<!-- Toast -->
+<div id="toast"></div>
+
+<script>
+  // ── Helpers ─────────────────────────────────────────────────
+
+  function toast(msg, ok = true) {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.className = "show " + (ok ? "ok" : "err");
+    setTimeout(() => t.className = "", 2800);
+  }
+
+  async function api(url, method = "GET", body = null) {
+    const opts = { method, headers: { "Content-Type": "application/json" } };
+    if (body) opts.body = JSON.stringify(body);
+    const res = await fetch(url, opts);
+    return res.json();
+  }
+
+  function statusBadge(status) {
+    return `<span class="badge badge-${status}">${status}</span>`;
+  }
+
+  function toggleDestination() {
+    const type = document.getElementById("tx-type").value;
+    document.getElementById("dest-wrapper").style.display =
+      type === "transfer" ? "block" : "none";
+  }
+
+  // ── Cuentas ─────────────────────────────────────────────────
+
+  async function loadAccounts() {
+    const accounts = await api("/accounts");
+    renderAccounts(accounts);
+    updateSelects(accounts);
+  }
+
+  function renderAccounts(accounts) {
+    const el = document.getElementById("accounts-list");
+    if (!accounts.length) { el.innerHTML = '<div class="empty">Sin cuentas aún</div>'; return; }
+    el.innerHTML = accounts.map(a => `
+      <div class="account-card">
+        <div class="owner">${a.owner}</div>
+        <div class="acc-id">${a.account_id}</div>
+        <div class="balance">$${a.balance.toLocaleString("es-CO", {minimumFractionDigits:2})}</div>
+      </div>`).join("");
+  }
+
+  function updateSelects(accounts) {
+    const opts = accounts.map(a => `<option value="${a.account_id}">${a.owner} (${a.account_id})</option>`).join("");
+    document.getElementById("tx-source").innerHTML = '<option value="">— seleccionar —</option>' + opts;
+    document.getElementById("tx-dest").innerHTML   = '<option value="">— seleccionar —</option>' + opts;
+  }
+
+  async function createAccount() {
+    const owner   = document.getElementById("new-owner").value.trim();
+    const balance = parseFloat(document.getElementById("new-balance").value) || 0;
+    if (!owner) { toast("Ingresa un nombre", false); return; }
+
+    const res = await api("/accounts", "POST", { owner, balance });
+    if (res.success) {
+      toast(`Cuenta ${res.account.account_id} creada`);
+      document.getElementById("new-owner").value   = "";
+      document.getElementById("new-balance").value = "";
+      loadAccounts();
+    } else {
+      toast(res.error, false);
+    }
+  }
+
+  // ── Transacciones ────────────────────────────────────────────
+
+  async function submitTransaction() {
+    const type   = document.getElementById("tx-type").value;
+    const amount = parseFloat(document.getElementById("tx-amount").value);
+    const source = document.getElementById("tx-source").value;
+    const dest   = document.getElementById("tx-dest").value;
+    const desc   = document.getElementById("tx-desc").value;
+
+    if (!amount || amount <= 0) { toast("Monto inválido", false); return; }
+    if (!source)                { toast("Selecciona cuenta origen", false); return; }
+    if (type === "transfer" && !dest) { toast("Selecciona cuenta destino", false); return; }
+
+    const res = await api("/transactions/submit", "POST",
+      { type, amount, source, destination: dest || null, description: desc });
+
+    if (res.success) {
+      toast(`TX-${res.transaction.id} encolada`);
+      document.getElementById("tx-amount").value = "";
+      document.getElementById("tx-desc").value   = "";
+      loadQueue();
+    } else {
+      toast(res.error, false);
+    }
+  }
+
+  async function processNext() {
+    const res = await api("/transactions/process", "POST");
+    if (res.transaction) {
+      const ok = res.transaction.status === "completed";
+      toast(`TX-${res.transaction.id} → ${res.transaction.status}`, ok);
+    } else {
+      toast(res.error, false);
+    }
+    refresh();
+  }
+
+  async function processAll() {
+    const results = await api("/transactions/process-all", "POST");
+    toast(`${results.length} transacciones procesadas`);
+    refresh();
+  }
+
+  // ── Cola ─────────────────────────────────────────────────────
+
+  async function loadQueue() {
+    const items = await api("/queue");
+    const el    = document.getElementById("queue-list");
+    document.getElementById("queue-count").textContent = items.length;
+    if (!items.length) { el.innerHTML = '<div class="empty">Cola vacía</div>'; return; }
+    el.innerHTML = items.map(tx => `
+      <div class="list-item">
+        <span class="id">${tx.id}</span>
+        <span class="type">${tx.type}</span>
+        <span class="amt">$${tx.amount}</span>
+        <span class="acc">${tx.source}</span>
+        ${statusBadge(tx.status)}
+      </div>`).join("");
+  }
+
+  // ── Historial ─────────────────────────────────────────────────
+
+  async function loadHistory() {
+    const items = await api("/history");
+    const el    = document.getElementById("history-list");
+    document.getElementById("history-count").textContent = items.length;
+    if (!items.length) { el.innerHTML = '<div class="empty">Sin transacciones</div>'; return; }
+    el.innerHTML = [...items].reverse().map(tx => `
+      <div class="list-item" style="flex-wrap:wrap;">
+        <span class="id">${tx.id}</span>
+        <span class="type">${tx.type}</span>
+        <span class="amt">$${tx.amount}</span>
+        <span class="acc">${tx.source} ${tx.destination !== "—" ? "→ " + tx.destination : ""}</span>
+        ${statusBadge(tx.status)}
+        ${tx.steps.length ? `<div class="steps" style="width:100%">${tx.steps.map(s=>`<div class="step">${s}</div>`).join("")}</div>` : ""}
+      </div>`).join("");
+  }
+
+  // ── Auditoría ─────────────────────────────────────────────────
+
+  async function loadAudit() {
+    const items = await api("/audit");
+    const el    = document.getElementById("audit-list");
+    document.getElementById("audit-count").textContent = items.length;
+    if (!items.length) { el.innerHTML = '<div class="empty">Sin fallos registrados</div>'; return; }
+    el.innerHTML = items.map(f => `
+      <div class="list-item">
+        <span class="id">${f.tx_id}</span>
+        <span style="color:var(--red); flex:1">${f.reason}</span>
+      </div>`).join("");
+  }
+
+  // ── Refresco global ───────────────────────────────────────────
+
+  function refresh() {
+    loadAccounts();
+    loadQueue();
+    loadHistory();
+    loadAudit();
+  }
+
+  // ── Init ──────────────────────────────────────────────────────
+  toggleDestination();
+  refresh();
+</script>
+</body>
+</html>

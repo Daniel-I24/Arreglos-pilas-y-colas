@@ -5,7 +5,6 @@ app = Flask(__name__)
 engine = BankingEngine()  # Instancia global del motor
 
 
-# ── Cuentas ────────────────────────────────────────────────────
 
 @app.route("/accounts", methods=["GET"])
 def get_accounts():
@@ -25,7 +24,6 @@ def create_account():
     return jsonify({"success": True, "account": account})
 
 
-# ── Transacciones ──────────────────────────────────────────────
 
 @app.route("/transactions/submit", methods=["POST"])
 def submit():
@@ -54,7 +52,6 @@ def process_all():
     return jsonify(results)
 
 
-# ── Consultas ──────────────────────────────────────────────────
 
 @app.route("/queue", methods=["GET"])
 def get_queue():
@@ -71,7 +68,6 @@ def get_audit():
     return jsonify(engine.get_audit())
 
 
-# ── Frontend ───────────────────────────────────────────────────
 
 @app.route("/")
 def index():

@@ -43,7 +43,8 @@ class Transaction: # Representa una transacción bancaria.
         }
 
 
-class BankAccount: # Cuenta bancaria con saldo y operaciones básicas.
+class BankAccount: 
+    # Cuenta bancaria con saldo y operaciones básicas.
 
     def __init__(self, account_id: str, owner: str, balance: float = 0.0):
         self.account_id = account_id
